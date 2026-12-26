@@ -1,0 +1,24 @@
+﻿name: sales-brief
+on:
+  schedule:
+    - cron: "0 6 * * *"   # 09:00 МСК ежедневно
+  workflow_dispatch:
+
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Make .env
+        run: |
+          cat > .env <<EOF
+          YC_API_KEY=${{ secrets.YC_API_KEY }}
+          YC_FOLDER_ID=${{ secrets.YC_FOLDER_ID }}
+          YC_MODEL=yandexgpt-lite/latest
+          TG_TOKEN=${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID=${{ secrets.TG_CHAT_ID }}
+          EOF
+      - run: python src/main.py --send
