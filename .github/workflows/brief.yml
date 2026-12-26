@@ -25,11 +25,25 @@ jobs:
             eval "len=\${#$v}"
             if [ "$len" -eq 0 ]; then echo "$v EMPTY"; else echo "$v set ($len chars)"; fi
           done
+      - name: Make .env
+        env:
+          YC_API_KEY: ${{ secrets.YC_API_KEY }}
+          YC_FOLDER_ID: ${{ secrets.YC_FOLDER_ID }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: |
+          {
+            printf 'YC_API_KEY=%s\n' "$YC_API_KEY"
+            printf 'YC_FOLDER_ID=%s\n' "$YC_FOLDER_ID"
+            printf 'YC_MODEL=yandexgpt-lite/latest\n'
+            printf 'TG_TOKEN=%s\n' "$TG_TOKEN"
+            printf 'TG_CHAT_ID=%s\n' "$TG_CHAT_ID"
+          } > .env
       - name: Run brief
+        run: python src/main.py --send
         env:
           YC_API_KEY: ${{ secrets.YC_API_KEY }}
           YC_FOLDER_ID: ${{ secrets.YC_FOLDER_ID }}
           YC_MODEL: yandexgpt-lite/latest
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-        run: python src/main.py --send
