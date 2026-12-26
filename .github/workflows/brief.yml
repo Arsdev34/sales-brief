@@ -14,42 +14,19 @@ jobs:
           python-version: "3.12"
       - name: Install deps
         run: pip install requests python-dotenv pandas
-      - name: Diagnose YandexGPT
+      - name: Make .env
         env:
           YC_API_KEY: ${{ secrets.YC_API_KEY }}
           YC_FOLDER_ID: ${{ secrets.YC_FOLDER_ID }}
-        run: |
-          python - <<'PY'
-          import os, json, urllib.request, urllib.error
-          key = os.environ.get("YC_API_KEY", "")
-          folder = os.environ.get("YC_FOLDER_ID", "")
-          body = {
-              "modelUri": "gpt://%s/yandexgpt-lite/latest" % folder,
-              "completionOptions": {"temperature": 0.3, "maxTokens": 200},
-              "messages": [{"role": "user", "text": "Ответь одним словом: работает?"}],
-          }
-          req = urllib.request.Request(
-              "https://llm.api.cloud.yandex.net/foundationModels/v1/completion",
-              data=json.dumps(body).encode(),
-              headers={"Content-Type": "application/json",
-                       "Authorization": "Api-Key " + key},
-          )
-          try:
-              with urllib.request.urlopen(req, timeout=30) as r:
-                  data = json.load(r)
-                  print("HTTP", r.status)
-                  print("Ответ модели:", data["result"]["alternatives"][0]["message"]["text"][:200])
-          except urllib.error.HTTPError as e:
-              print("HTTP", e.code)
-              print(e.read().decode()[:500])
-          except Exception as e:
-              print("Сетевая ошибка:", repr(e))
-          PY
-      - name: Run brief
-        run: python src/main.py --send
-        env:
-          YC_API_KEY: ${{ secrets.YC_API_KEY }}
-          YC_FOLDER_ID: ${{ secrets.YC_FOLDER_ID }}
-          YC_MODEL: yandexgpt-lite/latest
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: |
+          {
+            printf 'YC_API_KEY=%s\n' "$YC_API_KEY"
+            printf 'YC_FOLDER_ID=%s\n' "$YC_FOLDER_ID"
+            printf 'YC_MODEL=yandexgpt-lite/latest\n'
+            printf 'TG_TOKEN=%s\n' "$TG_TOKEN"
+            printf 'TG_CHAT_ID=%s\n' "$TG_CHAT_ID"
+          } > .env
+      - name: Run brief
+        run: python src/main.py --send
