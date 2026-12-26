@@ -14,15 +14,22 @@ jobs:
           python-version: "3.12"
       - name: Install deps
         run: pip install requests python-dotenv pandas
-      - name: Make .env
+      - name: Check secrets
+        env:
+          YC_API_KEY: ${{ secrets.YC_API_KEY }}
+          YC_FOLDER_ID: ${{ secrets.YC_FOLDER_ID }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: |
-          {
-            printf 'YC_API_KEY=%s\n' "${{ secrets.YC_API_KEY }}"
-            printf 'YC_FOLDER_ID=%s\n' "${{ secrets.YC_FOLDER_ID }}"
-            printf 'YC_MODEL=yandexgpt-lite/latest\n'
-            printf 'TG_TOKEN=%s\n' "${{ secrets.TG_TOKEN }}"
-            printf 'TG_CHAT_ID=%s\n' "${{ secrets.TG_CHAT_ID }}"
-          } | sed 's/[[:space:]]*$//' > .env
-          awk -F= '{print $1, (length($2)>0 ? "set" : "EMPTY")}' .env
+          for v in YC_API_KEY YC_FOLDER_ID TG_TOKEN TG_CHAT_ID; do
+            eval "len=\${#$v}"
+            if [ "$len" -eq 0 ]; then echo "$v EMPTY"; else echo "$v set ($len chars)"; fi
+          done
       - name: Run brief
+        env:
+          YC_API_KEY: ${{ secrets.YC_API_KEY }}
+          YC_FOLDER_ID: ${{ secrets.YC_FOLDER_ID }}
+          YC_MODEL: yandexgpt-lite/latest
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: python src/main.py --send
