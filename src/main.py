@@ -1,6 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 """Точка входа: превью сводки в консоль или отправка в Telegram (--send)."""
-import os, sys
+import os
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,6 +23,15 @@ def load_env():
 def main():
     load_env()
     send = "--send" in sys.argv
+
+    # Окно отправки: 9:00-9:10 МСК. Вне окна ничего не считаем и не отправляем.
+    from zoneinfo import ZoneInfo
+    from datetime import datetime
+    now = datetime.now(ZoneInfo("Europe/Moscow"))
+    if send and not (now.hour == 9 and now.minute < 10):
+        print(f"Вне окна отправки ({now:%H:%M} МСК) — пропуск")
+        return
+
     rows = load_data()
     signals = analyze(rows)
     report = format_report(signals, rows)
